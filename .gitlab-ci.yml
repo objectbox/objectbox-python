@@ -53,9 +53,11 @@ build-sync:
     - rm -r objectbox  # todo this is ugly; let's copy required files in a sub-folder instead?
     - rm -r objectbox_clib  # todo this is ugly; let's copy required files in a sub-folder instead?
     - rm -r objectbox_sync_clib  # Separate command for PowerShell (Windows)
-    # Artifacts from the previous stage (downloaded by default). Note: wheel file names use "_", so objectbox-*.whl only
-    # matches the metapackage; objectbox-api and objectbox-clib (for the platform) are installed via --find-links.
-    - pip3 install --user --force-reinstall dist/objectbox-*.whl --find-links dist
+    # Artifacts from the previous stage (downloaded by default). First the built packages only (--no-index: from dist;
+    # an index may have a release of the same version, e.g. on dev right after a release, which pip could pick instead;
+    # the platform's objectbox-clib wheel is chosen from dist), then their dependencies (e.g. numpy) from the index.
+    - pip3 install --user --force-reinstall --no-deps --no-index --find-links dist objectbox objectbox-api objectbox-clib
+    - pip3 install --user --find-links dist objectbox
     - ${PYTHON} -m pytest -rs  # -rs: list skipped tests with reason
     - ${PYTHON} -m pytest -rs --fast-flatbuffers-builder  # experimental; each object is verified against the reference
     - ${PYTHON} -m pytest -rs --flatbuffers-codegen  # experimental; each object is verified against the reference
@@ -73,7 +75,8 @@ build-sync:
     - python -m pip install pytest
     - rm -r objectbox  # todo this is ugly; let's copy required files in a sub-folder instead?
     - rm -r objectbox_clib objectbox_sync_clib
-    - python -m pip install --force-reinstall dist/objectbox-*.whl --find-links dist  # See .test
+    - python -m pip install --force-reinstall --no-deps --no-index --find-links dist objectbox objectbox-api objectbox-clib  # See .test
+    - python -m pip install --find-links dist objectbox
     - python -m pytest -rs
     - python -m pytest -rs --fast-flatbuffers-builder
     - python -m pytest -rs --flatbuffers-codegen
@@ -113,7 +116,8 @@ test:windows:x64:
     - rm -r objectbox  # todo this is ugly; let's copy required files in a sub-folder instead?
     - rm -r objectbox_clib
     - rm -r objectbox_sync_clib
-    - .venv/Scripts/python.exe -m pip install --force-reinstall dist/objectbox-*.whl --find-links dist  # See .test
+    - .venv/Scripts/python.exe -m pip install --force-reinstall --no-deps --no-index --find-links dist objectbox objectbox-api objectbox-clib  # See .test
+    - .venv/Scripts/python.exe -m pip install --find-links dist objectbox
     - .venv/Scripts/python.exe -m pytest -rs
     - .venv/Scripts/python.exe -m pytest -rs --fast-flatbuffers-builder
     - .venv/Scripts/python.exe -m pytest -rs --flatbuffers-codegen
@@ -127,7 +131,9 @@ test:windows:x64:
     - pip3 install --user pytest
     - rm -r objectbox  # todo this is ugly; let's copy required files in a sub-folder instead?
     - rm -r objectbox_clib objectbox_sync_clib
-    - pip3 install --user --force-reinstall dist/objectbox_sync-*.whl --find-links dist  # Artifacts from build and build-sync
+    # Artifacts from build and build-sync; like .test, first the built packages only, then their dependencies
+    - pip3 install --user --force-reinstall --no-deps --no-index --find-links dist objectbox-sync objectbox-api objectbox-sync-clib
+    - pip3 install --user --find-links dist objectbox-sync
     - ${PYTHON} -c "import importlib.util; assert importlib.util.find_spec('objectbox_clib') is None, 'objectbox-clib must not be installed'"
     - ${PYTHON} -m pytest -s -rs
   variables:
@@ -141,7 +147,8 @@ test:windows:x64:
     - python -m pip install pytest
     - rm -r objectbox  # todo this is ugly; let's copy required files in a sub-folder instead?
     - rm -r objectbox_clib objectbox_sync_clib
-    - python -m pip install --force-reinstall dist/objectbox_sync-*.whl --find-links dist  # Artifacts from build and build-sync
+    - python -m pip install --force-reinstall --no-deps --no-index --find-links dist objectbox-sync objectbox-api objectbox-sync-clib  # See .test-sync
+    - python -m pip install --find-links dist objectbox-sync
     - python -c "import importlib.util; assert importlib.util.find_spec('objectbox_clib') is None, 'objectbox-clib must not be installed'"
     - python -m pytest -s -rs
 
