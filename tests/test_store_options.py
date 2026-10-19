@@ -129,11 +129,12 @@ def test_debug_flags_values():
 
 
 def test_debug_flags_header():
-    """ The OBXDebugFlags_ constants match the C header (if downloaded, e.g. by `make depend`). """
+    """ The OBXDebugFlags_ constants match the C header of the loaded library (downloaded with it by `make depend`;
+    not part of the wheels). """
     import os
     import re
     import objectbox.c
-    header = os.path.join(os.path.dirname(objectbox.c.__file__), "lib", "objectbox.h")
+    header = os.path.join(os.path.dirname(objectbox.c.lib_package().__file__), "lib", "objectbox.h")
     if not os.path.exists(header):
         pytest.skip("No C header")
     with open(header) as file:
