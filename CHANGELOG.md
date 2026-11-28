@@ -1,6 +1,20 @@
 ObjectBox Python ChangeLog
 ==========================
 
+6.0.0
+-----
+
+* Update to ObjectBox C library 6.0.0-rc (was 5.3.2),
+  see https://github.com/objectbox/objectbox-c/releases/tag/v6.0.0-rc
+* Vector search combined with other conditions now returns the nearest among the matching objects
+  (was: the matching ones among the nearest of all objects, often fewer than requested)
+* Faster vector search and index builds: in-memory vectors are quantized (TurboQuant4 by default, 1/8 of the memory);
+  the stored vectors stay full precision (no migration needed) and the scores exact. Removing objects is much faster.
+* `HnswIndex`: `indexing_search_count` ("efConstruction") defaults to 128 (was 100); existing indexes keep their value
+* `HnswFlags.REPARATION_LIMIT_CANDIDATES` has no effect anymore (removals are fast now)
+* Sync: changed filter variables resync the client instead of resetting its data (requires a server with Sync
+  protocol V12)
+
 5.0.0 (2026-10-19)
 ------------------
 

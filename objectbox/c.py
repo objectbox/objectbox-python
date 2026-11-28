@@ -34,7 +34,8 @@ if TYPE_CHECKING:
 
 # Version of the library used by the binding. This version is checked at runtime to ensure binary compatibility.
 # Don't forget to update download-c-lib.py when upgrading to a newer version.
-required_version = "5.3.2"
+# A pre-release suffix (e.g. "-rc") is only part of the release tag: obx_version() reports major.minor.patch.
+required_version = "6.0.0-rc"
 
 
 def shlib_name(library: str) -> str:
@@ -105,7 +106,7 @@ C.obx_version(ctypes.byref(__major), ctypes.byref(
 # C-api (core library) version
 version_core = Version(__major.value, __minor.value, __patch.value)
 
-assert str(version_core) == required_version, \
+assert str(version_core) == required_version.split("-")[0], \
     "Incorrect ObjectBox version loaded: %s instead of expected %s (from %s)%s" % (
         str(version_core), required_version, lib_path,
         # E.g. objectbox-sync installed and objectbox upgraded (or both installed): the previous objectbox-sync-clib,
@@ -820,11 +821,11 @@ obx_qb_contains_string = c_fn('obx_qb_contains_string', obx_qb_cond,
 obx_qb_contains_element_string = c_fn('obx_qb_contains_element_string', obx_qb_cond,
                                       [OBX_query_builder_p, obx_schema_id, ctypes.c_char_p, ctypes.c_bool])
 
-# OBX_C_API obx_qb_cond obx_qb_contains_key_value_string(OBX_query_builder* builder, obx_schema_id property_id,
-#                                                        const char* key, const char* value, bool case_sensitive);
-obx_qb_contains_key_value_string = c_fn('obx_qb_contains_key_value_string', obx_qb_cond,
-                                        [OBX_query_builder_p, obx_schema_id, ctypes.c_char_p, ctypes.c_char_p,
-                                         ctypes.c_bool])
+# OBX_C_API obx_qb_cond obx_qb_equals_key_value_string(OBX_query_builder* builder, obx_schema_id property_id,
+#                                                      const char* key, const char* value, bool case_sensitive);
+obx_qb_equals_key_value_string = c_fn('obx_qb_equals_key_value_string', obx_qb_cond,
+                                      [OBX_query_builder_p, obx_schema_id, ctypes.c_char_p, ctypes.c_char_p,
+                                       ctypes.c_bool])
 
 # OBX_C_API obx_qb_cond obx_qb_starts_with_string(OBX_query_builder* builder, obx_schema_id property_id,
 #                                                 const char* value, bool case_sensitive);
@@ -861,11 +862,6 @@ obx_qb_less_or_equal_string = c_fn('obx_qb_less_or_equal_string', obx_qb_cond,
 obx_qb_in_strings = c_fn('obx_qb_in_strings', obx_qb_cond,
                          [OBX_query_builder_p, obx_schema_id, ctypes.POINTER(ctypes.c_char_p), ctypes.c_size_t,
                           ctypes.c_bool])
-
-# OBX_C_API obx_qb_cond obx_qb_any_equals_string(OBX_query_builder* builder, obx_schema_id property_id, const char* value,
-#                                                bool case_sensitive);
-obx_qb_any_equals_string = c_fn('obx_qb_any_equals_string', obx_qb_cond,
-                                [OBX_query_builder_p, obx_schema_id, ctypes.c_char_p, ctypes.c_bool])
 
 # OBX_C_API obx_qb_cond obx_qb_equals_int(OBX_query_builder* builder, obx_schema_id property_id, int64_t value);
 obx_qb_equals_int = c_fn('obx_qb_equals_int', obx_qb_cond, [OBX_query_builder_p, obx_schema_id, ctypes.c_int64])

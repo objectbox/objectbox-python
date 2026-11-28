@@ -173,9 +173,8 @@ class HnswFlags(IntEnum):
     
     REPARATION_LIMIT_CANDIDATES = 8
     """
-    If the speed of removing nodes becomes a concern in your use case, you can speed it up by setting this flag.
-    By default, repairing the graph after node removals creates more connections to improve the graph's quality.
-    The extra costs for this are relatively low (e.g. vs. regular indexing), and thus the default is recommended.
+    Has no effect since ObjectBox 6.0 (ignored if set): removing nodes is fast now.
+    Previously, this sped up removing nodes by creating fewer connections when repairing the graph.
     """
 
 class VectorDistanceType(IntEnum):
@@ -238,10 +237,12 @@ class HnswIndex:
             Try e.g. 16 for faster but less accurate results, or 64 for more accurate results.           
         :param indexing_search_count:
             Maximum number of neighbors searched while indexing (aka "efConstruction").
-            If not set, internally default value is currently set to 100, which can change in future version.
+            If not set, a default value is taken (currently 128, which can change in future versions);
+            an existing index keeps the value it was built with (e.g. 100, the default before ObjectBox 6.0),
+            so it is not re-indexed.
             The default value serves as a starting point that can likely be optimized for specific datasets and use cases.
-            The higher the value, the more accurate the search, but the longer the indexing will take. 
-            If indexing time is not a major concern, a value of at least 200 is recommended to improve search quality.           blah.
+            The higher the value, the more accurate the search, but the longer the indexing will take.
+            If indexing time is not a major concern, a value of at least 200 is recommended to improve search quality.
         :param flags:
             Set flags.
         :param distance_type:

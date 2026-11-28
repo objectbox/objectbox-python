@@ -369,7 +369,7 @@ class QueryBuilder:
             If false, ignore case when matching value
         """
         prop_id = self._condition_property_id(prop)
-        cond = obx_qb_contains_key_value_string(self._c_builder, prop_id, c_str(key), c_str(value), case_sensitive)
+        cond = obx_qb_equals_key_value_string(self._c_builder, prop_id, c_str(key), c_str(value), case_sensitive)
         return cond
 
     def _condition_property_id(self, prop: Union[int, str, Property]) -> int:

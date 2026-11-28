@@ -120,13 +120,15 @@ def _test_combined_nn_search(test_store: Store, distance_type: VectorDistanceTyp
     qb.nearest_neighbors_f32(vector_field_name, [4.1, 4.2], 6)
     qb.contains_string("name", "red", case_sensitive=False)
     query = qb.build()
-    # 4, 5, 3, 6, 2, 7
-    # Filtered: 3, 6, 7
+    # The nearest among the matching objects (since ObjectBox 6.0; before, the matching among the 6 nearest: 3, 6, 7)
+    # Matching: 1, 3, 6, 7, 8; by distance: 3, 6, 7, 1, 8
     search_results = query.find_with_scores()
-    assert len(search_results) == 3
+    assert len(search_results) == 5
     assert search_results[0][0].name == "Red"
     assert search_results[1][0].name == "Red apple"
     assert search_results[2][0].name == "Hundred"
+    assert search_results[3][0].name == "Power of red"
+    assert search_results[4][0].name == "Tired"
 
     # Test offset/limit on find_with_scores (result is ordered by score desc)
     query.offset(1)
@@ -141,9 +143,11 @@ def _test_combined_nn_search(test_store: Store, distance_type: VectorDistanceTyp
     qb.starts_with_string("name", "Blue", case_sensitive=True)
     query = qb.build()
 
+    # Matching: 2, 4 (since ObjectBox 6.0; before, only 4 was among the 7 nearest)
     search_results = query.find_with_scores()
-    assert len(search_results) == 1
+    assert len(search_results) == 2
     assert search_results[0][0].name == "Blue sea"
+    assert search_results[1][0].name == "Blueberry"
 
     # Regular condition + NN search
     qb = box.query()
