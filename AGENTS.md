@@ -42,7 +42,7 @@ Python binding for the ObjectBox C API (objectbox-c) via `ctypes`; objects are s
 
 Five pip packages are built from this repository:
 - `objectbox-api` (`setup.py`): the Python binding (import package `objectbox`); no C library dependency.
-- `objectbox` (`setup-meta.py`): metapackage without code, the one users install; depends on `objectbox-api` (exact binding version) and `objectbox-clib` (`==<C version>.*`). Its PyPI description is `README.md`.
+- `objectbox` (`setup-meta.py`): metapackage without code, the one users install; depends on `objectbox-api` (exact binding version) and `objectbox-clib` (`==<C version>.*`; a pre-release C version is pinned exactly, `build_info.clib_requirement()`). Its PyPI description is `README.md`.
 - `objectbox-sync` (`setup-meta.py --sync`): metapackage like `objectbox`, but depends on `objectbox-sync-clib` instead of `objectbox-clib`. Sync users install it instead of `objectbox`.
 - `objectbox-clib` (`setup-clib.py`, package `objectbox_clib/`): only the C libraries, no Python code. Built as one wheel per platform (wheel platform tags in `PLATFORMS`, so pip picks the platform's library). There is no fallback wheel: other platforms, e.g. Linux armv6l (no manylinux support), are not supported. Versioned like the C library.
 - `objectbox-sync-clib` (`setup-clib.py --sync`, package `objectbox_sync_clib/`): like `objectbox-clib`, but the Sync variant of the C libraries. `objectbox/c.py` (`lib_package()`) prefers its library over `objectbox_clib`'s (e.g. if both metapackages are installed).

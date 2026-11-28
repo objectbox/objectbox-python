@@ -75,7 +75,12 @@ def test_api_and_metapackage():
     meta_distribution = metadata.distribution(meta_name)
     requires = meta_distribution.requires
     assert "objectbox-api==" + str(objectbox.version) in requires
-    assert clib_name + "==" + c.required_version + ".*" in requires
+    from packaging.version import Version
+    clib_version = Version(c.required_version)
+    if clib_version.is_prerelease:  # Pinned exactly (PEP 440 does not allow ".*" with a pre-release)
+        assert clib_name + "==" + str(clib_version) in requires
+    else:  # Also allows post-releases
+        assert clib_name + "==" + c.required_version + ".*" in requires
     assert meta_distribution.files is None or not [f for f in meta_distribution.files if f.suffix == ".py"], \
         "Metapackage must not contain code"
 

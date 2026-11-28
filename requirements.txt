@@ -1,4 +1,5 @@
 pip
+packaging
 setuptools
 wheel
 flatbuffers==25.12.19

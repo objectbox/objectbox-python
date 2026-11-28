@@ -43,6 +43,18 @@ def clib_version() -> str:
     return _find_in_file("objectbox/c.py", r'^required_version = "([^"]+)"').group(1)
 
 
+def clib_requirement(clib_package: str) -> str:
+    """Requirement of the metapackages for the C library package (objectbox-clib or objectbox-sync-clib), e.g.
+    "objectbox-clib==5.3.2.*". The binding requires an exact C library version (checked at runtime); the ".*" allows
+    post-releases of the library package, e.g. 4.0.0.post1 to fix packaging issues. A pre-release (e.g. "6.0.0-rc") is
+    pinned exactly ("==6.0.0rc0"): PEP 440 does not allow ".*" with a pre-release."""
+    from packaging.version import Version  # Only needed here (not e.g. by download-c-lib.py)
+    version = Version(clib_version())
+    if version.is_prerelease:
+        return clib_package + "==" + str(version)  # Normalized like the version of the wheel (setup-clib.py)
+    return clib_package + "==" + clib_version() + ".*"
+
+
 # Metadata shared by objectbox-api (setup.py) and the metapackages (setup-meta.py)
 AUTHOR = "ObjectBox"
 URL = "https://objectbox.io"

@@ -10,7 +10,7 @@ import sys
 
 import setuptools
 
-from build_info import binding_version, clib_version, AUTHOR, URL, PROJECT_URLS, PYTHON_REQUIRES, LICENSE, CLASSIFIERS
+from build_info import binding_version, clib_requirement, AUTHOR, URL, PROJECT_URLS, PYTHON_REQUIRES, LICENSE, CLASSIFIERS
 
 SYNC = sys.argv[1:2] == ["--sync"]
 if SYNC:
@@ -61,9 +61,8 @@ def setup():
         install_requires=[
             # The Python binding of exactly this version
             'objectbox-api==' + binding_version(),
-            # The binding requires an exact C library version (checked at runtime); the ".*" allows post-releases
-            # of the library package, e.g. 4.0.0.post1 to fix packaging issues.
-            clib + '==' + clib_version() + '.*',
+            # The C library version required by the binding (with its post-releases, except for a pre-release)
+            clib_requirement(clib),
         ],
         packages=[],  # Metapackage: no Python code (explicitly empty, otherwise setuptools discovers packages)
     )
